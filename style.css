@@ -1,0 +1,267 @@
+/* ===== Tokens =====
+   Concept: an analog dictaphone's REC light, paired with a typed notebook page.
+   Dark ink UI (screen-friendly for lecture halls), brass accent for controls,
+   monospace for transcript text so it reads like a typewritten page. */
+:root{
+  --ink: #14181F;
+  --surface: #1C2230;
+  --surface-2: #252D3D;
+  --line: rgba(237,231,218,0.09);
+  --text: #ECE6D8;
+  --text-dim: #8E96A6;
+  --brass: #C98A3B;
+  --brass-soft: rgba(201,138,59,0.16);
+  --rec: #E1594B;
+  --rec-soft: rgba(225,89,75,0.18);
+  --good: #4FA98C;
+  --good-soft: rgba(79,169,140,0.16);
+  --radius: 14px;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+*{ box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app{
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px);
+  display:flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ===== Topbar ===== */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top: 18px;
+}
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand-mark{
+  width:12px; height:12px; border-radius:50%;
+  background: var(--brass);
+  box-shadow: 0 0 0 3px var(--brass-soft);
+}
+.brand-name{ font-family: var(--serif); font-size: 20px; letter-spacing: 0.2px; }
+.topbar-right{ display:flex; align-items:center; gap:10px; }
+
+.status-pill{
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border:1px solid var(--line);
+  color: var(--text-dim);
+}
+.status-pill.status-recording{ color: var(--rec); border-color: transparent; background: var(--rec-soft); }
+.status-pill.status-saved{ color: var(--good); border-color: transparent; background: var(--good-soft); }
+
+.icon-btn{
+  width:38px; height:38px;
+  display:flex; align-items:center; justify-content:center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text-dim);
+}
+.icon-btn:active{ background: var(--surface-2); }
+
+/* ===== Record panel ===== */
+.record-panel{
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align:center;
+}
+.session-title-label{
+  display:block;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  text-align:left;
+  margin-bottom: 6px;
+}
+.session-title{
+  width:100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 17px;
+  padding: 0 0 10px;
+  margin-bottom: 22px;
+}
+.session-title:focus{ outline:none; border-bottom-color: var(--brass); }
+
+.record-core{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+
+.record-btn{
+  width: 108px; height:108px;
+  border-radius:50%;
+  background: var(--ink);
+  border: 3px solid var(--brass);
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.record-btn-dot{
+  width:34px; height:34px;
+  border-radius:50%;
+  background: var(--brass);
+  transition: all .2s ease;
+}
+.record-btn.is-recording{
+  border-color: var(--rec);
+  box-shadow: 0 0 0 8px var(--rec-soft);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.record-btn.is-recording .record-btn-dot{
+  background: var(--rec);
+  border-radius: 6px;
+  width: 30px; height:30px;
+}
+@keyframes pulse{
+  0%,100%{ box-shadow: 0 0 0 8px var(--rec-soft); }
+  50%{ box-shadow: 0 0 0 14px transparent; }
+}
+@media (prefers-reduced-motion: reduce){
+  .record-btn.is-recording{ animation:none; }
+}
+
+.record-meta{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+.timer{ font-family: var(--mono); font-size: 15px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.record-hint{ font-size: 12.5px; color: var(--text-dim); }
+
+/* ===== Panels shared ===== */
+.panel-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
+.panel-head h2{ font-family: var(--serif); font-weight:400; font-size: 16px; margin:0; }
+.chunk-status{ font-size: 11.5px; color: var(--text-dim); font-family: var(--mono); }
+
+.transcript-panel, .sessions-panel{
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.transcript-box{
+  min-height: 140px;
+  max-height: 42vh;
+  overflow-y:auto;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+}
+.transcript-empty{ color: var(--text-dim); font-style: italic; }
+.transcript-box .pending{ color: var(--text-dim); }
+
+.transcript-actions{ display:flex; gap:10px; margin-top: 12px; }
+
+.text-btn{
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13.5px;
+  padding: 8px 12px;
+  border-radius: 9px;
+}
+.text-btn:disabled{ opacity:.4; }
+.text-btn.danger{ color: var(--rec); border-color: var(--rec-soft); }
+
+.primary-btn{
+  background: var(--brass);
+  color: #1B1300;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 9px;
+}
+
+/* ===== Sessions list ===== */
+.session-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.session-empty{ color: var(--text-dim); font-style: italic; font-size: 14px; }
+.session-item{
+  display:flex; flex-direction:column; gap:2px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.session-item-top{ display:flex; justify-content:space-between; gap:10px; }
+.session-item-title{ font-family: var(--serif); font-size: 15px; }
+.session-item-date{ font-size: 11.5px; color: var(--text-dim); white-space:nowrap; }
+.session-item-preview{ font-family: var(--mono); font-size: 12.5px; color: var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.footnote{ font-size: 11.5px; color: var(--text-dim); text-align:center; padding: 4px 8px 8px; }
+
+/* ===== Dialogs / sheets ===== */
+dialog.sheet{
+  border:none;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+  max-width: 560px;
+  margin: auto auto 0;
+  padding: 20px;
+  max-height: 88dvh;
+  overflow-y:auto;
+}
+dialog.sheet::backdrop{ background: rgba(10,12,16,0.6); }
+.sheet h2{ font-family: var(--serif); font-weight:400; margin-top:0; }
+.sheet-note{ font-size: 12.5px; color: var(--text-dim); }
+.sheet-hint{ font-size: 12px; color: var(--text-dim); }
+
+.field{ display:flex; flex-direction:column; gap:6px; margin: 14px 0; font-size: 13px; color: var(--text-dim); }
+.field input, .field select{
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 10px 11px;
+  font-size: 15px;
+  font-family: var(--sans);
+}
+.field input:focus, .field select:focus{ outline: 1px solid var(--brass); }
+
+.sheet-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top: 16px; }
+.view-body{ font-family: var(--mono); font-size: 13.5px; line-height: 1.7; white-space:pre-wrap; word-wrap:break-word; }
+
+/* ===== Toast ===== */
+.toast{
+  position: fixed;
+  left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px);
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  opacity:0;
+  pointer-events:none;
+  transition: all .25s ease;
+  max-width: 90vw;
+  text-align:center;
+}
+.toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+::selection{ background: var(--brass-soft); }

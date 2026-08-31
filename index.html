@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181F">
+<title>Transcriber — Lecture &amp; Meeting Notes</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Transcriber">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Transcriber</span>
+    </div>
+    <div class="topbar-right">
+      <span id="statusPill" class="status-pill status-idle">Idle</span>
+      <button id="settingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.14 12.94a7.14 7.14 0 0 0 .06-.94 7.14 7.14 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.3 7.3 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64L4.8 11.06a7.14 7.14 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.58-.22 1.13-.54 1.63-.94l2.39.96c.21.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="record-panel">
+      <label class="session-title-label" for="sessionTitle">Session</label>
+      <input id="sessionTitle" class="session-title" type="text" placeholder="Untitled session" maxlength="80">
+
+      <div class="record-core">
+        <button id="recordBtn" class="record-btn" aria-label="Start recording">
+          <span class="record-btn-dot"></span>
+        </button>
+        <div class="record-meta">
+          <span id="timer" class="timer">00:00</span>
+          <span id="recordHint" class="record-hint">Tap to start</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="transcript-panel">
+      <div class="panel-head">
+        <h2>Live transcript</h2>
+        <span id="chunkStatus" class="chunk-status"></span>
+      </div>
+      <div id="transcriptBox" class="transcript-box" aria-live="polite">
+        <p class="transcript-empty">Your transcript will appear here as you speak.</p>
+      </div>
+      <div class="transcript-actions">
+        <button id="copyBtn" class="text-btn" disabled>Copy</button>
+        <button id="downloadBtn" class="text-btn" disabled>Download .txt</button>
+      </div>
+    </section>
+
+    <section class="sessions-panel">
+      <div class="panel-head">
+        <h2>Saved sessions</h2>
+      </div>
+      <ul id="sessionList" class="session-list">
+        <li class="session-empty">No sessions yet.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <p class="footnote">Audio is sent only to the transcription endpoint you configure in Settings. Nothing is uploaded anywhere else.</p>
+</div>
+
+<!-- Settings dialog -->
+<dialog id="settingsModal" class="sheet">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <p class="sheet-note">Stored only on this device (browser local storage) — never written into the app's source files.</p>
+
+    <label class="field">
+      <span>API base URL</span>
+      <input type="url" id="cfgBaseUrl" placeholder="https://your-endpoint.example.com/v1/audio/transcriptions" required>
+    </label>
+
+    <label class="field">
+      <span>API key</span>
+      <input type="password" id="cfgApiKey" placeholder="sk-..." autocomplete="off" required>
+    </label>
+
+    <label class="field">
+      <span>Model name</span>
+      <input type="text" id="cfgModel" placeholder="whisper-1">
+    </label>
+
+    <label class="field">
+      <span>Chunk length</span>
+      <select id="cfgChunkSeconds">
+        <option value="15">15 seconds</option>
+        <option value="30" selected>30 seconds</option>
+        <option value="45">45 seconds</option>
+        <option value="60">60 seconds</option>
+      </select>
+    </label>
+
+    <p class="sheet-hint">Shorter chunks feel more "live" but cost more requests and lose a bit more text at each boundary. Longer chunks are more accurate and efficient.</p>
+
+    <div class="sheet-actions">
+      <button type="button" id="settingsCancel" class="text-btn">Cancel</button>
+      <button type="submit" class="primary-btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Session viewer dialog -->
+<dialog id="viewModal" class="sheet">
+  <div class="sheet-scroll">
+    <h2 id="viewTitle">Session</h2>
+    <p id="viewMeta" class="sheet-note"></p>
+    <div id="viewBody" class="view-body"></div>
+  </div>
+  <div class="sheet-actions">
+    <button type="button" id="viewDelete" class="text-btn danger">Delete</button>
+    <button type="button" id="viewDownload" class="text-btn">Download</button>
+    <button type="button" id="viewClose" class="primary-btn">Close</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
